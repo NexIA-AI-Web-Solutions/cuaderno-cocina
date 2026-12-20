@@ -140,8 +140,12 @@
 
         <v-card class="mt-1"
                 v-if="recipe.showIngredientOverview && !useUserPreferenceStore().isPrintMode">
-            <steps-overview :steps="recipe.steps" :ingredient-factor="ingredientFactor" @scale="(factor: number) => {servings = (recipe.servings ?? 1) * factor}"></steps-overview>
+            <steps-overview :steps="recipe.steps" :ingredient-factor="ingredientFactor" @scale="(factor: number) => {servings = effectiveBaseServings(recipe.servings) * factor}"></steps-overview>
         </v-card>
+
+        <v-alert v-if="hasInvalidBaseServings(recipe.servings)" class="mt-1" type="warning" variant="tonal" density="compact">
+            Esta receta tiene {{ recipe.servings }} comensales guardados. Las cantidades se muestran tal cual; revisa los comensales para poder escalarla y calcular el coste por ración.
+        </v-alert>
 
         <v-card class="mt-1" v-for="(step, index) in recipe.steps" :key="step.id">
             <step-view :model-value="step" @update:model-value="updateStep(index, $event)" :step-number="index+1" :ingredientFactor="ingredientFactor"></step-view>
@@ -225,6 +229,7 @@ import ModelSelect from "@/components/inputs/ModelSelect.vue";
 import RecipeScalingDialog from "@/components/dialogs/RecipeScalingDialog.vue";
 import VModelSelect from "@/components/inputs/VModelSelect.vue";
 import {sourceImportRequest} from "@/utils/sourceImport.ts";
+import {effectiveBaseServings, hasInvalidBaseServings, servingsFactor} from "@/utils/recipe_servings";
 
 const wakeLock = createRecipeWakeLock(
     typeof navigator === 'undefined' ? undefined : navigator,
@@ -238,7 +243,7 @@ const canCreateVariant = ref(false)
 const recipe = defineModel<Recipe>({required: true})
 const props = defineProps<{servings?: number}>()
 
-const servings = ref(props.servings ?? recipe.value.servings ?? 1)
+const servings = ref(props.servings ?? effectiveBaseServings(recipe.value.servings))
 const showFullRecipeName = ref(false)
 
 const selectedAiProvider = ref<AiProvider | undefined>(useUserPreferenceStore().activeSpace.aiDefaultProvider ?? undefined)
@@ -251,7 +256,7 @@ function updateStep(index: number, step: Step) {
  * factor for multiplying ingredient amounts based on recipe base servings and user selected servings
  */
 const ingredientFactor = computed(() => {
-    return servings.value / ((recipe.value.servings != undefined) ? Math.max(recipe.value.servings, 1) : 1)
+    return servingsFactor(servings.value, recipe.value.servings)
 })
 
 /**
@@ -259,9 +264,7 @@ const ingredientFactor = computed(() => {
  */
 if (props.servings === undefined) {
     watch(() => recipe.value.servings, () => {
-        if (recipe.value.servings) {
-            servings.value = recipe.value.servings
-        }
+        servings.value = effectiveBaseServings(recipe.value.servings)
     })
 }
 
@@ -290,7 +293,7 @@ function aiConvertRecipe() {
             recipeRequest.internal = true
             api.apiRecipeUpdate({id: recipe.value.id, recipe: recipeRequest}).then(updatedRecipe => {
                 recipe.value = updatedRecipe
-                servings.value = updatedRecipe.servings ?? 1
+                servings.value = effectiveBaseServings(updatedRecipe.servings)
             }).catch(err => {
                 useMessageStore().addError(ErrorMessageType.UPDATE_ERROR, err)
             }).finally(() => {

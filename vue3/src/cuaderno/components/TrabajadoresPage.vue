@@ -140,6 +140,7 @@ const preset = workerContextQuery(route.query)
 const metadata = ref<WorkerMetadata | null>(null)
 const operationalRole = ref<OperationalRole | null>(null)
 const currency = ref<string | null>(null)
+const spaceEdition = ref('')
 const kind = ref<WorkerKind>(preset.kind ?? 'cost_completion')
 const recipe = ref<Choice | number | null>(preset.recipe_id ? (preset.recipe_name ? {id: preset.recipe_id, name: preset.recipe_name} : preset.recipe_id) : null), supplier = ref<Choice | null>(null)
 const date = ref(preset.date ?? localDate()), start = ref(''), end = ref(''), servings = ref(''), budget = ref('')
@@ -198,13 +199,17 @@ async function loadWorkspace() {
         if (editionResult?.status === 'fulfilled' && editionResult.value.ok) {
             operationalRole.value = editionOperationalRole(editionResult.value.data)
             currency.value = editionCurrency(editionResult.value.data)
+            spaceEdition.value = typeof editionResult.value.data?.edition === 'string' ? editionResult.value.data.edition : ''
         } else {operationalRole.value = null; loadError.value ||= 'No se han podido confirmar tus permisos. Actualiza para reintentar.'}
         await loadCatalogs()
     } finally {if (!disposed) loading.value = false}
 }
 async function loadCatalogs() {
     catalogError.value = ''
-    const responses = await Promise.allSettled(['/api/cuaderno/packages/', '/api/cuaderno/purchase-orders/', '/api/cuaderno/purchase-offers/'].map(async url => readJson(await cuadernoFetch(url))))
+    // Purchase orders and offers belong to the Integral edition; other editions would only get 403 errors.
+    const integralOnly = new Set(['/api/cuaderno/purchase-orders/', '/api/cuaderno/purchase-offers/'])
+    const responses = await Promise.allSettled(['/api/cuaderno/packages/', '/api/cuaderno/purchase-orders/', '/api/cuaderno/purchase-offers/'].map(async url =>
+        integralOnly.has(url) && spaceEdition.value !== 'integral' ? {ok: false, status: 0, data: null} : readJson(await cuadernoFetch(url))))
     if (disposed) return
     const lists: CatalogChoice[][] = []
     for (const result of responses) {

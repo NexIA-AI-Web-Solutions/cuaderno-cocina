@@ -24,7 +24,7 @@
                         Estimación de ingredientes para las raciones indicadas. No cambia la receta guardada.
                     </p>
                     <ul v-if="cost.warnings?.length">
-                        <li v-for="warning in cost.warnings" :key="warning">{{ costWarningLabel(warning) }}</li>
+                        <li v-for="warning in uniqueWarnings(cost.warnings)" :key="warning">{{ costWarningLabel(warning) }}</li>
                     </ul>
                 </template>
             </section>
@@ -64,7 +64,7 @@
                         La diferencia compara referencias por ración; no es beneficio neto.
                     </p>
                     <ul v-if="finance.warnings?.length" class="mb-3">
-                        <li v-for="warning in finance.warnings" :key="warning">{{ financeWarningLabel(warning) }}</li>
+                        <li v-for="warning in uniqueWarnings(finance.warnings)" :key="warning">{{ financeWarningLabel(warning) }}</li>
                     </ul>
                 </template>
 
@@ -120,6 +120,8 @@ import {
     financeMoneyLabel,
     financeRatioLabel,
     financeWarningLabel,
+    costWarningLabel,
+    uniqueWarnings,
     pricePolicyLabel,
     type FinanceErrors,
     type RecipeFinance,
@@ -177,16 +179,10 @@ function isCurrent(generation: number, key: string) {
     return generation === requestGeneration && key === requestKey()
 }
 
-function costWarningLabel(code: string) {
-    const labels: Record<string, string> = {
-        precio_desconocido: "Falta el precio de algún ingrediente.",
-        sin_formato: "Algún ingrediente no tiene formato de compra.",
-        needs_conversion: "Falta una conversión de unidades.",
-        sin_unidad: "Falta la unidad de algún ingrediente.",
-        cantidad_desconocida: "Hay una cantidad vacía.",
-        excluido: "Hay una línea excluida del coste (por ejemplo, al gusto).",
-    }
-    return labels[code] || code
+function servingsQuery() {
+    // Recipes migrated with 0 or negative servings: let the server use its base instead of sending an invalid target.
+    const value = Number(props.servings)
+    return Number.isFinite(value) && value > 0 ? `?servings=${encodeURIComponent(String(props.servings))}` : ''
 }
 
 function replaceInputsFromFinance(value: RecipeFinance) {
@@ -198,7 +194,7 @@ function replaceInputsFromFinance(value: RecipeFinance) {
 
 async function loadCost(generation: number, key: string, controller: AbortController) {
     const {ok, status, data} = await readJson(await cuadernoFetch(
-        `/api/cuaderno/recipes/${props.recipeId}/cost/?servings=${encodeURIComponent(String(props.servings))}`,
+        `/api/cuaderno/recipes/${props.recipeId}/cost/${servingsQuery()}`,
         {signal: controller.signal},
     ))
     if (!isCurrent(generation, key) || controller.signal.aborted) return
@@ -213,7 +209,7 @@ async function loadCost(generation: number, key: string, controller: AbortContro
 async function loadFinance(generation: number, key: string, controller: AbortController) {
     const recipeAtLoad = props.recipeId
     const {ok, status, data} = await readJson(await cuadernoFetch(
-        `/api/cuaderno/recipes/${recipeAtLoad}/finance/?servings=${encodeURIComponent(String(props.servings))}`,
+        `/api/cuaderno/recipes/${recipeAtLoad}/finance/${servingsQuery()}`,
         {signal: controller.signal},
     ))
     if (!isCurrent(generation, key) || controller.signal.aborted) return
@@ -287,7 +283,7 @@ async function saveFinance() {
     savingFinance.value = true
     saveMessage.value = ''
     const {ok, status, data} = await readJson(await cuadernoFetch(
-        `/api/cuaderno/recipes/${recipeAtSave}/finance/?servings=${encodeURIComponent(String(props.servings))}`,
+        `/api/cuaderno/recipes/${recipeAtSave}/finance/${servingsQuery()}`,
         {method: 'PUT', body: JSON.stringify(parsed.body), signal: controller.signal},
     ))
     if (!isCurrent(generation, key) || controller.signal.aborted || recipeAtSave !== props.recipeId) return

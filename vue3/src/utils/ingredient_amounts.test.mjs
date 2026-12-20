@@ -244,3 +244,13 @@ test('legacy inventory labels omit an absent quantity while keeping food, unit a
     assert.equal(label({...names, amount: 400.5}), '400.5 kg Harina (Reservado)')
     assert.equal(label({...names, amount: '0.0000000000000001'}), '0.0000000000000001 kg Harina (Reservado)')
 })
+
+test('scaled amounts use the Spanish decimal comma', async () => {
+    const {decimalNumberLabel} = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
+    assert.equal(decimalNumberLabel(2.5), '2,5')
+    assert.equal(decimalNumberLabel(0.25), '0,25')
+    assert.equal(decimalNumberLabel(3), '3')
+    assert.equal(decimalNumberLabel(-1.5), '-1,5')
+    assert.equal(decimalNumberLabel(1e-7), '0,0000001')
+    assert.equal(decimalNumberLabel(NaN), 'Cantidad no válida')
+})

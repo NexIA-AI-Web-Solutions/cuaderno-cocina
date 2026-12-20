@@ -259,6 +259,11 @@ function initializeEditor() {
                 mealPlanTime.value = DateTime.fromJSDate(editingObj.value.fromDate).toFormat('HH:mm')
             }
             initializeDateRange()
+
+            // opening an existing entry must not mark it as changed (same as the new-item path)
+            nextTick(() => {
+                editingObjChanged.value = false
+            })
         }
     },)
 

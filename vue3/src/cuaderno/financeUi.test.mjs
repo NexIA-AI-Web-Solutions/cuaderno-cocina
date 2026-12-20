@@ -66,3 +66,19 @@ test('finance warnings remain explicit and never call a difference profit', () =
     assert.match(financeWarningLabel('currency_unsupported'), /moneda/i)
     assert.equal(financeWarningLabel('Aviso del servidor'), 'Aviso del servidor')
 })
+
+test('every backend cost warning code has a Spanish label and repeated codes are shown once', async () => {
+    const {costWarningLabel, uniqueWarnings} = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`)
+    const backendCodes = ['alimento_desconocido', 'cantidad_desconocida', 'cantidad_excluida', 'excluido', 'encabezado',
+        'needs_conversion', 'precio_desconocido', 'rendimiento_desconocido', 'rendimiento_invalido', 'sin_formato',
+        'sin_unidad', 'unknown_unit', 'yield_conversion_missing', 'yield_unit_missing', 'invalid_scale',
+        'invalid_yield', 'invalid_price', 'invalid_decimal', 'cero_no_explicito', 'ingredient_scope']
+    for (const code of backendCodes) {
+        const label = costWarningLabel(code)
+        assert.notEqual(label, code, code)
+        assert.doesNotMatch(label, /_/, code)
+    }
+    assert.deepEqual(uniqueWarnings(['cantidad_excluida', 'needs_conversion', 'cantidad_excluida']),
+        ['cantidad_excluida', 'needs_conversion'])
+    assert.equal(financeWarningLabel('yield_conversion_missing'), costWarningLabel('yield_conversion_missing'))
+})

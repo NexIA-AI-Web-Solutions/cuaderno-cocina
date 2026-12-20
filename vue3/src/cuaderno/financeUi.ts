@@ -88,6 +88,41 @@ export function financeRatioLabel(value: string | null): string {
     return `${parts.sign}${wholePercent}${remainder ? `,${remainder}` : ''} %`
 }
 
+const COST_WARNING_LABELS: Record<string, string> = {
+    precio_desconocido: 'Falta el precio de algún ingrediente.',
+    sin_formato: 'Algún ingrediente no tiene formato de compra.',
+    needs_conversion: 'Falta una conversión de unidades.',
+    unknown_unit: 'Algún ingrediente usa una unidad no reconocida.',
+    sin_unidad: 'Falta la unidad de algún ingrediente.',
+    cantidad_desconocida: 'Hay una cantidad vacía.',
+    cantidad_excluida: 'Hay ingredientes sin cantidad (por ejemplo, al gusto) que no suman al coste.',
+    excluido: 'Hay una línea excluida del coste (por ejemplo, al gusto).',
+    encabezado: 'Hay encabezados de sección, que no tienen coste.',
+    alimento_desconocido: 'Hay una línea sin ingrediente asociado.',
+    rendimiento_desconocido: 'Falta el rendimiento de alguna subelaboración.',
+    rendimiento_invalido: 'El rendimiento de alguna subelaboración no es válido.',
+    yield_conversion_missing: 'Falta una conversión de unidades para usar una subelaboración.',
+    yield_unit_missing: 'Falta la unidad del rendimiento de una subelaboración.',
+    invalid_scale: 'La escala de alguna subelaboración no es válida.',
+    invalid_yield: 'El rendimiento de alguna subelaboración no es válido.',
+    invalid_price: 'Algún precio no es válido.',
+    invalid_decimal: 'Algún importe o cantidad no es un número válido.',
+    cero_no_explicito: 'Hay un precio cero que no está marcado como gratuito.',
+    ingredient_scope: 'Hay un ingrediente que no pertenece a este espacio.',
+}
+
+/** Spanish label for a cost warning code; unknown codes get a generic text, never the raw code. */
+export function costWarningLabel(code: string): string {
+    if (COST_WARNING_LABELS[code]) return COST_WARNING_LABELS[code]
+    // Internal snake_case codes are never shown raw; human server messages pass through.
+    return /^[a-z0-9_]+$/.test(code) ? 'Hay datos incompletos para calcular el coste.' : code
+}
+
+/** Warnings repeat once per affected line; show each kind once. */
+export function uniqueWarnings(codes: readonly string[] | null | undefined): string[] {
+    return Array.from(new Set(codes ?? []))
+}
+
 export function financeWarningLabel(code: string): string {
     const labels: Record<string, string> = {
         selling_price_unknown: 'Falta el precio de venta por ración.',
@@ -99,5 +134,5 @@ export function financeWarningLabel(code: string): string {
         precio_desconocido: 'Falta el precio de algún ingrediente.',
         needs_conversion: 'Falta una conversión de unidades.',
     }
-    return labels[code] || code
+    return labels[code] || costWarningLabel(code)
 }

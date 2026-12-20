@@ -12,7 +12,7 @@ from django.utils import timezone
 from cookbook.models import UnitConversion
 from cuaderno.domain.costing import CostResult, line_cost
 from cuaderno.domain.errors import DomainError
-from cuaderno.domain.money import parse_decimal
+from cuaderno.domain.money import parse_decimal, parse_servings
 from cuaderno.domain.ingredient_yields import compose_scale_ratio, ingredient_quantities, validate_scale_ratio
 from cuaderno.models import PackageFormat, PriceVersion, RecipeYield
 
@@ -110,7 +110,7 @@ def cost_recipe(recipe, servings, as_of=None, user=None) -> dict:
     base_servings = recipe.servings or 1
     if base_servings <= 0:
         raise DomainError("invalid_servings", "Las raciones base deben ser mayores que cero.")
-    target = parse_decimal(servings, allow_zero=False)
+    target = parse_servings(servings)
     warnings = []
     context = _load_costing_context(recipe_cache, recipe.space_id, as_of)
     lines = _cost_recipe_lines(

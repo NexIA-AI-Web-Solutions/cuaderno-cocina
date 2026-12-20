@@ -16,7 +16,7 @@
                                         <v-checkbox-btn v-model="e.checked" color="success" :aria-label="`Incluir ${e.food?.name || e.ingredient?.note || 'ingrediente'} de ${r.recipe.name}`" @click.stop></v-checkbox-btn>
                                     </td>
                                     <td style="width: 1%; text-wrap: nowrap" class="pr-1"
-                                        v-html="calculateFoodAmount(e.amount, ingredientFactor, useUserPreferenceStore().userSettings.useFractions)"></td>
+                                        v-html="calculateFoodAmountLabel(e.amount, ingredientFactor, useUserPreferenceStore().userSettings.useFractions)"></td>
                                     <td style="width: 1%; text-wrap: nowrap" class="pr-1">
                                         <template v-if="e.unit && e.ingredient"> {{ ingredientToUnitString(e.ingredient, ingredientFactor) }}</template>
                                     </td>
@@ -45,7 +45,7 @@ import VClosableCardTitle from "@/components/dialogs/VClosableCardTitle.vue";
 import {ApiApi, MealPlan, Recipe, RecipeFlat, RecipeOverview, ShoppingList, type ShoppingListEntryBulkCreate, ShoppingListRecipe} from "@/openapi";
 import {ErrorMessageType, PreparedMessage, useMessageStore} from "@/stores/MessageStore";
 import {ShoppingDialogRecipe, ShoppingDialogRecipeEntry} from "@/types/Shopping";
-import {calculateFoodAmount} from "@/utils/number_utils";
+import {calculateFoodAmountLabel} from "@/utils/number_utils";
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore";
 import {ingredientToUnitString, ingredientToFoodString} from "@/utils/model_utils.ts";
 import ModelSelect from "@/components/inputs/ModelSelect.vue";

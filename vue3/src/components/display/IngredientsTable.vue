@@ -39,7 +39,7 @@
                     <!-- display calculated food amount or empty cell -->
                     <td style="width: 1%; text-wrap: nowrap"
                         class="pr-1"
-                        v-html="calculateFoodAmount(i.amount, props.ingredientFactor, useUserPreferenceStore().userSettings.useFractions)"
+                        v-html="calculateFoodAmountLabel(i.amount, props.ingredientFactor, useUserPreferenceStore().userSettings.useFractions)"
                         v-if="!i.noAmount && !isZeroIngredientAmount(i.amount)">
                     </td>
                     <td style="width: 1%; text-wrap: nowrap" class="pr-1" v-else></td>
@@ -101,7 +101,7 @@
 <script lang="ts" setup>
 import {ApiApi, Ingredient, ShoppingListEntry} from "@/openapi";
 import {ref} from "vue";
-import {calculateFoodAmount} from "../../utils/number_utils";
+import {calculateFoodAmountLabel} from "../../utils/number_utils";
 import {useUserPreferenceStore} from "../../stores/UserPreferenceStore";
 import {ingredientToFoodString, ingredientToUnitString} from "@/utils/model_utils.ts";
 import {TFood, TUnit} from "@/types/Models.ts";

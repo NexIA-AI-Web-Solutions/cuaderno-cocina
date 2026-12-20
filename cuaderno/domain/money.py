@@ -48,6 +48,15 @@ def parse_decimal(value, *, allow_zero: bool = True, allow_negative: bool = Fals
     return number
 
 
+def parse_servings(value) -> Decimal:
+    """Target servings: a positive number. Errors talk about servings, not money."""
+    try:
+        number = parse_decimal(value, allow_zero=False)
+    except DomainError as exc:
+        raise DomainError("invalid_servings", "Las raciones deben ser un número mayor que cero.") from exc
+    return number
+
+
 def money_display(amount: Decimal) -> Decimal:
     with localcontext() as context:
         # Derived subrecipes may have more integer places than their original

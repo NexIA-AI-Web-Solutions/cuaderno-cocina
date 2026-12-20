@@ -1,5 +1,5 @@
 import {useUserPreferenceStore} from "@/stores/UserPreferenceStore.ts";
-import {ingredientAmountDisplayLabel, normalizeIngredientAmount} from "@/utils/ingredient_amounts";
+import {decimalNumberLabel, ingredientAmountDisplayLabel, normalizeIngredientAmount} from "@/utils/ingredient_amounts";
 
 /**
  * round to the number of decimals specified in user preferences
@@ -11,6 +11,15 @@ export function roundDecimals(num: number) {
         decimals = 2
     }
     return Number(num.toFixed(decimals))
+}
+
+/**
+ * display label for calculateFoodAmount: numeric results get the Spanish decimal comma,
+ * strings (exact amounts, fractions) are returned unchanged.
+ */
+export function calculateFoodAmountLabel(amount: string | number, factor: number, useFractions: boolean = false) {
+    const value = calculateFoodAmount(amount, factor, useFractions)
+    return typeof value === 'number' ? decimalNumberLabel(value) : value
 }
 
 /**

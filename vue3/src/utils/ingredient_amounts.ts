@@ -44,6 +44,14 @@ export function ingredientAmountDisplayLabel(input: unknown): string {
     return `${sign}${whole}${fraction ? `,${fraction}` : ''}`
 }
 
+/** Display label for a computed (scaled) number, with the Spanish decimal comma. */
+export function decimalNumberLabel(value: number): string {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return 'Cantidad no válida'
+    // toFixed avoids exponent notation (1e-7); trailing zeros are removed by the label.
+    const text = Math.abs(value) < 1e21 ? value.toFixed(16).replace(/\.?0+$/, '') : String(value)
+    return ingredientAmountDisplayLabel(text === '-0' ? '0' : text)
+}
+
 export function isZeroIngredientAmount(input: unknown): boolean {
     return normalizeIngredientAmount(input).value === '0'
 }

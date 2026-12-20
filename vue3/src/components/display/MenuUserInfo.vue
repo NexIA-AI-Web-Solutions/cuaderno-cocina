@@ -11,10 +11,14 @@
         </v-list-item-subtitle>
         <router-link class="cuaderno-household-link cuaderno-identity-line"
             :to="{name: 'ModelListPage', params: {model: 'household'}}"
-            v-if="activeHousehold">
+            v-if="activeHousehold && isSpaceOwner">
             <i :class="THousehold.icon" aria-hidden="true"></i>
             {{ activeHousehold.name }}
         </router-link>
+        <span class="cuaderno-identity-line" v-else-if="activeHousehold">
+            <i :class="THousehold.icon" aria-hidden="true"></i>
+            {{ activeHousehold.name }}
+        </span>
         <router-link class="cuaderno-household-link cuaderno-identity-line" :to="{name: 'ModelListPage', params: {model: 'UserSpace'}}"
                               v-else>
             <i :class="THousehold.icon" aria-hidden="true"></i>
@@ -33,6 +37,8 @@ import {computed} from "vue";
 let router = useRouter()
 const userPreferences = useUserPreferenceStore()
 const activeHousehold = computed(() => userPreferences.activeUserSpace?.household ?? null)
+// Household management is restricted to the space owner by the API (CustomIsSpaceOwner); others only see the name.
+const isSpaceOwner = computed(() => userPreferences.activeSpace?.createdBy?.id != undefined && userPreferences.activeSpace.createdBy.id === userPreferences.userSettings?.user?.id)
 </script>
 
 <style scoped>

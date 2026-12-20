@@ -16,7 +16,7 @@ const props = defineProps({
     },
 })
 
-import {calculateFoodAmount} from "@/utils/number_utils.ts";
+import {calculateFoodAmountLabel} from "@/utils/number_utils.ts";
 
 /**
  * call external calculateFoodAmount function
@@ -24,6 +24,6 @@ import {calculateFoodAmount} from "@/utils/number_utils.ts";
  * @return {number | string}
  */
 function calculateAmount(x: number | undefined) {
-    return calculateFoodAmount(x ?? 0, props.factor, useUserPreferenceStore().userSettings.useFractions)
+    return calculateFoodAmountLabel(x ?? 0, props.factor, useUserPreferenceStore().userSettings.useFractions)
 }
 </script>
